@@ -6,7 +6,6 @@ import {
   DialogHeader,
   DialogTitle,
   DialogFooter,
-  DialogTrigger,
 } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
 import {
@@ -17,45 +16,55 @@ import {
   FormControl,
   FormMessage,
 } from "@/components/ui/form";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
 import { Input } from "@/components/ui/input";
 import { useForm } from "react-hook-form";
+import { useMutation, useQueryClient } from "@tanstack/react-query";
+import { createClient } from "@/app/api/data/RyanGracieAPI";
+import { toast } from "sonner";
+import { RegisterForm, RegisterModalProps } from "@/@types/types";
 
-type RegisterForm = {
-  full_name: string;
-  email: string;
-  born_date: string;
-  gender: string;
-  color_belt: string;
-  contact_number: string;
-  active: string;
-};
-
-export function RegisterModal() {
+export function RegisterModal({ openModal, onOpenChange }: RegisterModalProps) {
   const form = useForm<RegisterForm>();
+  const queryClient = useQueryClient();
+  const { mutate } = useMutation({
+    mutationFn: createClient,
+    onSuccess: () => {
+      toast.success("Aluno criado com sucesso!");
+      queryClient.invalidateQueries({ queryKey: ["clients"] });
+      onOpenChange?.(false);
+    },
+    onError: () => {
+      toast.error("Erro ao criar aluno");
+    },
+  });
 
   const onSubmit = (data: RegisterForm) => {
-    console.log("Salvar:", data);
+    mutate(data);
   };
 
   const fieldsToRender = [
     { key: "full_name", label: "Nome completo" },
     { key: "email", label: "E-mail" },
     { key: "born_date", label: "Data de nascimento" },
-    { key: "gender", label: "Gênero" },
     { key: "color_belt", label: "Cor da faixa" },
     { key: "contact_number", label: "Contato" },
-    { key: "active", label: "Ativo" },
+  ];
+
+  const fieldsSelectToRender = [
+    { key: "gender", label: "Gênero", opt: ["Masculino", "Feminino"] },
+    { key: "active", label: "Ativo", opt: ["Ativo", "Inativo"] },
   ];
 
   return (
-    <Dialog>
-      <DialogTrigger asChild>
-        <Button className="bg-black text-white hover:bg-red-700 transition">
-          Cadastrar
-        </Button>
-      </DialogTrigger>
-
-      <DialogContent className="p-0 max-w-md border border-black shadow-xl rounded-none z-1000">
+    <Dialog open={openModal} onOpenChange={onOpenChange}>
+      <DialogContent className="p-0 max-w-md border border-black shadow-xl rounded-none z-800 ">
         <DialogHeader className="px-6 pt-6">
           <DialogTitle className="text-xl font-bold">
             Cadastro de Aluno
@@ -85,10 +94,42 @@ export function RegisterModal() {
                 />
               ))}
 
+              {fieldsSelectToRender.map((f) => (
+                <FormField
+                  key={f.key}
+                  control={form.control}
+                  name={f.key as keyof RegisterForm}
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel>{f.label}</FormLabel>
+                      <FormControl>
+                        <Select
+                          onValueChange={field.onChange}
+                          defaultValue={field.value}
+                        >
+                          <SelectTrigger className="w-full border-2 border-black z-1000">
+                            <SelectValue placeholder="Selecione..." />
+                          </SelectTrigger>
+
+                          <SelectContent>
+                            {f.opt.map((option) => (
+                              <SelectItem key={option} value={option}>
+                                {option}
+                              </SelectItem>
+                            ))}
+                          </SelectContent>
+                        </Select>
+                      </FormControl>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+              ))}
+
               <DialogFooter>
                 <Button
                   type="submit"
-                  className="w-full bg-black text-white hover:bg-red-700"
+                  className="cursor-pointer w-full bg-black text-white hover:bg-red-700"
                 >
                   Salvar
                 </Button>

@@ -1,17 +1,33 @@
-import { getClients } from "@/app/api/data/RyanGracieAPI";
-import { columns, Client } from "./columns";
+"use client";
+
+import { columns } from "./columns";
 import { DataTable } from "./data-table";
-import { Button } from "@/components/ui/button";
 import { RegisterModal } from "./modal";
+import { useClients } from "@/hooks/useClients";
+import { Spinner } from "@/components/ui/spinner";
+import { Client } from "@/@types/types";
+import { Button } from "@/components/ui/button";
+import { useState } from "react";
 
-async function getData(): Promise<Client[]> {
-  const data = await getClients();
+export default function RegisterPage() {
+  const { data, isLoading, isError } = useClients();
+  const [openModal, setOpenModal] = useState(false);
 
-  if (!data) {
-    return [];
-  }
+  if (isLoading)
+    return (
+      <div className="w-full h-[90vh] flex items-center justify-center">
+        <Spinner className="h-15 w-15" />
+      </div>
+    );
 
-  return data.map((item: Client) => ({
+  if (isError)
+    return (
+      <div className="w-full h-[90vh] flex items-center justify-center">
+        Erro ao carregar.
+      </div>
+    );
+
+  const rows = data.map((item: Client) => ({
     _id: item._id,
     full_name: item.full_name,
     contact_number: item.contact_number,
@@ -19,18 +35,20 @@ async function getData(): Promise<Client[]> {
     active: item.active,
     created_at: item.created_at,
   }));
-}
-
-export default async function RegisterPage() {
-  const data = await getData();
 
   return (
     <>
       <div className="container mx-auto">
-        <RegisterModal />
+        <Button
+          onClick={() => setOpenModal(true)}
+          className="cursor-pointer bg-black text-white hover:bg-red-700 transition "
+        >
+          Cadastrar
+        </Button>
+        <RegisterModal openModal={openModal} onOpenChange={setOpenModal} />
       </div>
       <div className="container mx-auto py-10">
-        <DataTable columns={columns} data={data} />
+        <DataTable columns={columns} data={rows} />
       </div>
     </>
   );

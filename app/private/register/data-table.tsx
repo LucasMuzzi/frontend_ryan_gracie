@@ -1,3 +1,4 @@
+/* eslint-disable react-hooks/incompatible-library */
 "use client";
 
 import {
@@ -19,7 +20,6 @@ import {
 } from "@/components/ui/table";
 
 import { Input } from "@/components/ui/input";
-import { Search } from "lucide-react";
 import React from "react";
 import { Belt } from "@/components/ui/belt";
 
@@ -59,11 +59,8 @@ export function DataTable<TData, TValue>({
           }
           className="max-w-xs border-gray-300"
         />
-
-        <Search className="text-gray-400 w-5 h-5" />
       </div>
 
-      {/* Tabela */}
       <Table>
         <TableHeader className="bg-gray-100">
           {table.getHeaderGroups().map((headerGroup) => (

@@ -16,11 +16,7 @@ import { Belt } from "@/components/ui/belt";
 import { login } from "@/app/api/data/RyanGracieAPI";
 import { toast } from "sonner";
 import { useRouter } from "next/navigation";
-
-type LoginFormData = {
-  email: string;
-  password: string;
-};
+import { LoginFormData } from "@/@types/types";
 
 export default function Login() {
   const form = useForm<LoginFormData>();

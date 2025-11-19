@@ -1,5 +1,6 @@
 "use client";
 
+import { Client } from "@/@types/types";
 import { Button } from "@/components/ui/button";
 import {
   DropdownMenu,
@@ -11,15 +12,6 @@ import {
 } from "@/components/ui/dropdown-menu";
 import { ColumnDef } from "@tanstack/react-table";
 import { Calendar, Edit, MoreHorizontal, Trash } from "lucide-react";
-
-export type Client = {
-  _id: string;
-  full_name: string;
-  contact_number: string;
-  color_belt: string;
-  active: boolean;
-  created_at: string;
-};
 
 export const columns: ColumnDef<Client>[] = [
   {
