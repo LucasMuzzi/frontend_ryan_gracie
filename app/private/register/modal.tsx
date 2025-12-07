@@ -26,27 +26,43 @@ import {
 import { Input } from "@/components/ui/input";
 import { useForm } from "react-hook-form";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
-import { createClient } from "@/app/api/data/RyanGracieAPI";
 import { toast } from "sonner";
-import { RegisterForm, RegisterModalProps } from "@/@types/types";
+import { Client, RegisterForm, RegisterModalProps } from "@/@types/types";
+import { useEffect } from "react";
 
-export function RegisterModal({ openModal, onOpenChange }: RegisterModalProps) {
+export function RegisterModal({
+  openModal,
+  onOpenChange,
+  mode,
+  clientData,
+  fnMode,
+}: RegisterModalProps) {
   const form = useForm<RegisterForm>();
   const queryClient = useQueryClient();
   const { mutate } = useMutation({
-    mutationFn: createClient,
+    mutationFn: fnMode,
     onSuccess: () => {
-      toast.success("Aluno criado com sucesso!");
+      if (mode == "create") {
+        toast.success("Aluno criado com sucesso!");
+      }
+
+      if (mode == "edit") {
+        toast.success("Aluno atualizado com sucesso");
+      }
       queryClient.invalidateQueries({ queryKey: ["clients"] });
       onOpenChange?.(false);
     },
     onError: () => {
-      toast.error("Erro ao criar aluno");
+      toast.error("Erro ao salvar");
     },
   });
 
   const onSubmit = (data: RegisterForm) => {
-    mutate(data);
+    const postData: Client = {
+      ...data,
+      active: data.active === "Ativo",
+    };
+    mutate(postData);
   };
 
   const fieldsToRender = [
@@ -61,6 +77,32 @@ export function RegisterModal({ openModal, onOpenChange }: RegisterModalProps) {
     { key: "gender", label: "Gênero", opt: ["Masculino", "Feminino"] },
     { key: "active", label: "Ativo", opt: ["Ativo", "Inativo"] },
   ];
+
+  useEffect(() => {
+    if (mode === "edit" && clientData) {
+      form.reset({
+        full_name: clientData.full_name,
+        email: clientData.email,
+        born_date: clientData.born_date,
+        gender: clientData.gender,
+        color_belt: clientData.color_belt,
+        contact_number: clientData.contact_number,
+        active: clientData.active ? "Ativo" : "Inativo",
+      });
+    }
+
+    // if (mode === "create") {
+    //   form.reset({
+    //     full_name: "",
+    //     email: "",
+    //     born_date: "",
+    //     gender: "",
+    //     color_belt: "",
+    //     contact_number: "",
+    //     active: "",
+    //   });
+    // }
+  }, [mode, clientData, form]);
 
   return (
     <Dialog open={openModal} onOpenChange={onOpenChange}>
@@ -127,12 +169,21 @@ export function RegisterModal({ openModal, onOpenChange }: RegisterModalProps) {
               ))}
 
               <DialogFooter>
-                <Button
-                  type="submit"
-                  className="cursor-pointer w-full bg-black text-white hover:bg-red-700"
-                >
-                  Salvar
-                </Button>
+                {mode == "create" ? (
+                  <Button
+                    type="submit"
+                    className="cursor-pointer w-full bg-black text-white hover:bg-red-700"
+                  >
+                    Salvar
+                  </Button>
+                ) : (
+                  <Button
+                    type="submit"
+                    className="cursor-pointer w-full bg-black text-white hover:bg-red-700"
+                  >
+                    Editar
+                  </Button>
+                )}
               </DialogFooter>
             </form>
           </Form>

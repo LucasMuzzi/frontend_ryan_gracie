@@ -1,3 +1,4 @@
+/* eslint-disable react-hooks/rules-of-hooks */
 "use client";
 
 import { Client } from "@/@types/types";
@@ -12,6 +13,8 @@ import {
 } from "@/components/ui/dropdown-menu";
 import { ColumnDef } from "@tanstack/react-table";
 import { Calendar, Edit, MoreHorizontal, Trash } from "lucide-react";
+import { RegisterModal } from "./modal";
+import { useState } from "react";
 
 export const columns: ColumnDef<Client>[] = [
   {
@@ -42,7 +45,13 @@ export const columns: ColumnDef<Client>[] = [
     accessorKey: "created_at",
     header: "Criado em",
     cell: ({ row }) => {
-      const date = new Date(row.original.created_at);
+      const createdAt = row.original.created_at;
+
+      if (!createdAt) {
+        return "-";
+      }
+
+      const date = new Date(createdAt);
       return date.toLocaleString("pt-BR", {
         day: "2-digit",
         month: "2-digit",
@@ -55,30 +64,43 @@ export const columns: ColumnDef<Client>[] = [
     id: "actions",
     cell: ({ row }) => {
       const data = row.original;
+      const [openModal, setOpenModal] = useState(false);
 
       return (
-        <DropdownMenu>
-          <DropdownMenuTrigger asChild>
-            <Button variant="ghost" className="h-8 w-8 p-0">
-              <MoreHorizontal className="h-4 w-4" />
-            </Button>
-          </DropdownMenuTrigger>
-          <DropdownMenuContent align="end">
-            <DropdownMenuLabel>Ações</DropdownMenuLabel>
-            <DropdownMenuSeparator />
-            <DropdownMenuItem className="flex items-center cursor-pointer">
-              Frequencia <Calendar />
-            </DropdownMenuItem>
-            <DropdownMenuSeparator />
-            <DropdownMenuItem className="flex items-center cursor-pointer text-blue-600">
-              Editar <Edit className="text-blue-600" />
-            </DropdownMenuItem>
-            <DropdownMenuSeparator />
-            <DropdownMenuItem className="flex items-center cursor-pointer text-red-600 hover:text-red-600 ">
-              Deletar <Trash className="text-red-600" />
-            </DropdownMenuItem>
-          </DropdownMenuContent>
-        </DropdownMenu>
+        <>
+          <RegisterModal
+            openModal={openModal}
+            onOpenChange={setOpenModal}
+            mode={"edit"}
+            clientData={data}
+            fnMode={async () => console.log("teste")}
+          />
+          <DropdownMenu>
+            <DropdownMenuTrigger asChild>
+              <Button variant="ghost" className="h-8 w-8 p-0">
+                <MoreHorizontal className="h-4 w-4" />
+              </Button>
+            </DropdownMenuTrigger>
+            <DropdownMenuContent align="end">
+              <DropdownMenuLabel>Ações</DropdownMenuLabel>
+              <DropdownMenuSeparator />
+              <DropdownMenuItem className="flex items-center cursor-pointer">
+                Frequencia <Calendar />
+              </DropdownMenuItem>
+              <DropdownMenuSeparator />
+              <DropdownMenuItem
+                onClick={() => setOpenModal(true)}
+                className="flex items-center cursor-pointer text-blue-600"
+              >
+                Editar <Edit className="text-blue-600" />
+              </DropdownMenuItem>
+              <DropdownMenuSeparator />
+              <DropdownMenuItem className="flex items-center cursor-pointer text-red-600 hover:text-red-600 ">
+                Deletar <Trash className="text-red-600" />
+              </DropdownMenuItem>
+            </DropdownMenuContent>
+          </DropdownMenu>
+        </>
       );
     },
   },

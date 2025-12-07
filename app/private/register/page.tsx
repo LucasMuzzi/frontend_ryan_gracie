@@ -8,6 +8,7 @@ import { Spinner } from "@/components/ui/spinner";
 import { Client } from "@/@types/types";
 import { Button } from "@/components/ui/button";
 import { useState } from "react";
+import { createClient } from "@/app/api/data/RyanGracieAPI";
 
 export default function RegisterPage() {
   const { data, isLoading, isError } = useClients();
@@ -34,6 +35,9 @@ export default function RegisterPage() {
     color_belt: item.color_belt,
     active: item.active,
     created_at: item.created_at,
+    email: item.email,
+    born_date: item.born_date,
+    gender: item.gender,
   }));
 
   return (
@@ -45,7 +49,12 @@ export default function RegisterPage() {
         >
           Cadastrar
         </Button>
-        <RegisterModal openModal={openModal} onOpenChange={setOpenModal} />
+        <RegisterModal
+          openModal={openModal}
+          onOpenChange={setOpenModal}
+          mode={"create"}
+          fnMode={createClient}
+        />
       </div>
       <div className="container mx-auto py-10">
         <DataTable columns={columns} data={rows} />
