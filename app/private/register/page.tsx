@@ -28,7 +28,7 @@ export default function RegisterPage() {
       </div>
     );
 
-  const rows = data.map((item: Client) => ({
+  const rows = (data ?? []).map((item: Client) => ({
     _id: item._id,
     full_name: item.full_name,
     contact_number: item.contact_number,

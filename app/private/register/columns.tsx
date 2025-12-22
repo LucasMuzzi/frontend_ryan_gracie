@@ -1,7 +1,7 @@
 /* eslint-disable react-hooks/rules-of-hooks */
 "use client";
 
-import { Client } from "@/@types/types";
+import { Client, DeleteClient } from "@/@types/types";
 import { Button } from "@/components/ui/button";
 import {
   DropdownMenu,
@@ -15,6 +15,9 @@ import { ColumnDef } from "@tanstack/react-table";
 import { Calendar, Edit, MoreHorizontal, Trash } from "lucide-react";
 import { RegisterModal } from "./modal";
 import { useState } from "react";
+import { deleteClient } from "@/app/api/data/RyanGracieAPI";
+import { useMutation, useQueryClient } from "@tanstack/react-query";
+import { toast } from "sonner";
 
 export const columns: ColumnDef<Client>[] = [
   {
@@ -65,6 +68,18 @@ export const columns: ColumnDef<Client>[] = [
     cell: ({ row }) => {
       const data = row.original;
       const [openModal, setOpenModal] = useState(false);
+      const queryClient = useQueryClient();
+
+      const deleteMutation = useMutation({
+        mutationFn: deleteClient,
+        onSuccess: () => {
+          toast.success("Aluno deletado com sucesso");
+          queryClient.invalidateQueries({ queryKey: ["clients"] });
+        },
+        onError: () => {
+          toast.error("Erro ao deletar aluno");
+        },
+      });
 
       return (
         <>
@@ -95,7 +110,10 @@ export const columns: ColumnDef<Client>[] = [
                 Editar <Edit className="text-blue-600" />
               </DropdownMenuItem>
               <DropdownMenuSeparator />
-              <DropdownMenuItem className="flex items-center cursor-pointer text-red-600 hover:text-red-600 ">
+              <DropdownMenuItem
+                className="flex items-center cursor-pointer text-red-600 hover:text-red-600 "
+                onClick={() => deleteMutation.mutate({ email: data.email })}
+              >
                 Deletar <Trash className="text-red-600" />
               </DropdownMenuItem>
             </DropdownMenuContent>

@@ -7,6 +7,7 @@ import {
   DialogTitle,
   DialogFooter,
 } from "@/components/ui/dialog";
+import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import {
   Form,
@@ -23,11 +24,10 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import { Input } from "@/components/ui/input";
 import { useForm } from "react-hook-form";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
-import { Client, RegisterForm, RegisterModalProps } from "@/@types/types";
+import { RegisterForm, RegisterModalProps } from "@/@types/types";
 import { useEffect } from "react";
 
 export function RegisterModal({
@@ -58,11 +58,7 @@ export function RegisterModal({
   });
 
   const onSubmit = (data: RegisterForm) => {
-    const postData: Client = {
-      ...data,
-      active: data.active === "Ativo",
-    };
-    mutate(postData);
+    mutate(data);
   };
 
   const fieldsToRender = [
@@ -74,8 +70,22 @@ export function RegisterModal({
   ];
 
   const fieldsSelectToRender = [
-    { key: "gender", label: "Gênero", opt: ["Masculino", "Feminino"] },
-    { key: "active", label: "Ativo", opt: ["Ativo", "Inativo"] },
+    {
+      key: "gender",
+      label: "Gênero",
+      opt: [
+        { label: "Masculino", value: "Masculino" },
+        { label: "Feminino", value: "Feminino" },
+      ],
+    },
+    {
+      key: "active",
+      label: "Ativo",
+      opt: [
+        { label: "Ativo", value: true },
+        { label: "Inativo", value: false },
+      ],
+    },
   ];
 
   useEffect(() => {
@@ -87,21 +97,9 @@ export function RegisterModal({
         gender: clientData.gender,
         color_belt: clientData.color_belt,
         contact_number: clientData.contact_number,
-        active: clientData.active ? "Ativo" : "Inativo",
+        active: clientData.active,
       });
     }
-
-    // if (mode === "create") {
-    //   form.reset({
-    //     full_name: "",
-    //     email: "",
-    //     born_date: "",
-    //     gender: "",
-    //     color_belt: "",
-    //     contact_number: "",
-    //     active: "",
-    //   });
-    // }
   }, [mode, clientData, form]);
 
   return (
@@ -128,7 +126,11 @@ export function RegisterModal({
                     <FormItem>
                       <FormLabel>{f.label}</FormLabel>
                       <FormControl>
-                        <Input className="border-2 border-black" {...field} />
+                        <Input
+                          {...field}
+                          value={(field.value as string) ?? ""}
+                          className="w-full border-2 border-black px-3 py-2"
+                        />
                       </FormControl>
                       <FormMessage />
                     </FormItem>
@@ -141,30 +143,44 @@ export function RegisterModal({
                   key={f.key}
                   control={form.control}
                   name={f.key as keyof RegisterForm}
-                  render={({ field }) => (
-                    <FormItem>
-                      <FormLabel>{f.label}</FormLabel>
-                      <FormControl>
-                        <Select
-                          onValueChange={field.onChange}
-                          defaultValue={field.value}
-                        >
-                          <SelectTrigger className="w-full border-2 border-black z-1000">
-                            <SelectValue placeholder="Selecione..." />
-                          </SelectTrigger>
+                  render={({ field }) => {
+                    const isBoolean = typeof f.opt[0]?.value === "boolean";
 
-                          <SelectContent>
-                            {f.opt.map((option) => (
-                              <SelectItem key={option} value={option}>
-                                {option}
-                              </SelectItem>
-                            ))}
-                          </SelectContent>
-                        </Select>
-                      </FormControl>
-                      <FormMessage />
-                    </FormItem>
-                  )}
+                    return (
+                      <FormItem>
+                        <FormLabel>{f.label}</FormLabel>
+                        <FormControl>
+                          <Select
+                            onValueChange={(v) =>
+                              field.onChange(isBoolean ? v === "true" : v)
+                            }
+                            value={
+                              isBoolean
+                                ? field.value === undefined
+                                  ? ""
+                                  : String(field.value)
+                                : (field.value as string) ?? ""
+                            }
+                          >
+                            <SelectTrigger className="w-full border-2 border-black">
+                              <SelectValue placeholder="Selecione..." />
+                            </SelectTrigger>
+                            <SelectContent>
+                              {f.opt.map((option) => (
+                                <SelectItem
+                                  key={String(option.value)}
+                                  value={String(option.value)}
+                                >
+                                  {option.label}
+                                </SelectItem>
+                              ))}
+                            </SelectContent>
+                          </Select>
+                        </FormControl>
+                        <FormMessage />
+                      </FormItem>
+                    );
+                  }}
                 />
               ))}
 

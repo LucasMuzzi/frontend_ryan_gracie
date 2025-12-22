@@ -2,12 +2,12 @@
 
 import { useQuery } from "@tanstack/react-query";
 import { getClients } from "@/app/api/data/RyanGracieAPI";
+import { Client } from "@/@types/types";
 
 export function useClients() {
-  return useQuery({
+  return useQuery<Client[]>({
     queryKey: ["clients"],
-    queryFn: () =>  getClients(),
+    queryFn: getClients,
+    initialData: [],
   });
 }
-
-
